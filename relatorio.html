@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBar - Relatório de Contas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div id="menu-container"></div>
+
+  <div class="container mt-4 mb-5">
+    <h2 class="mb-3 text-center">Relatório de Contas por Período</h2>
+
+    <!-- Filtro de Período -->
+    <div class="card p-3 mb-4 shadow-sm">
+      <h5 class="mb-3">Selecione o Período</h5>
+      <form id="form-filtro-relatorio">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label for="data-inicio" class="form-label">Data Inicial*:</label>
+            <input type="text" id="data-inicio" class="form-control" maxlength="10" placeholder="dd/mm/yyyy" required>
+          </div>
+
+          <div class="col-md-4">
+            <label for="data-fim" class="form-label">Data Final*:</label>
+            <input type="text" id="data-fim" class="form-control" maxlength="10" placeholder="dd/mm/yyyy" required>
+          </div>
+
+          <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">Gerar Relatório</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Área do Relatório -->
+    <div id="box-relatorio" class="card p-4 shadow-sm d-none">
+      <div class="border-bottom pb-2 mb-3">
+        <h4 class="fw-bold mb-1">RELATÓRIO DE CONTAS</h4>
+        <p class="text-muted mb-0">
+          Período: <strong id="rel-periodo">dd/mm/yyyy a dd/mm/yyyy</strong>
+        </p>
+      </div>
+
+      <!-- Resumo Geral -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="p-3 bg-light border rounded">
+            <small class="text-muted d-block">Total de contas</small>
+            <span class="fs-4 fw-bold" id="rel-total-contas">0</span>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 bg-light border rounded">
+            <small class="text-muted d-block">Ticket médio</small>
+            <span class="fs-4 fw-bold" id="rel-ticket-medio">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 bg-dark text-white rounded">
+            <small class="d-block">Faturamento total</small>
+            <span class="fs-4 fw-bold" id="rel-faturamento-total">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detalhamento e Formas de Pagamento -->
+      <div class="row g-4">
+        <div class="col-md-6">
+          <h5 class="fw-bold border-bottom pb-2">Detalhamento</h5>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Entrada (ingressos):</span>
+              <strong id="det-entradas">R$ 0,00</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Bebidas:</span>
+              <strong id="det-bebidas">R$ 0,00</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Comidas:</span>
+              <strong id="det-comidas">R$ 0,00</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Sobremesas:</span>
+              <strong id="det-sobremesas">R$ 0,00</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Gorjetas:</span>
+              <strong id="det-gorjetas">R$ 0,00</strong>
+            </li>
+          </ul>
+        </div>
+
+        <div class="col-md-6">
+          <h5 class="fw-bold border-bottom pb-2">Forma de pagamento</h5>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Dinheiro:</span>
+              <strong id="pag-dinheiro">R$ 0,00</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Débito:</span>
+              <strong id="pag-debito">R$ 0,00</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Crédito:</span>
+              <strong id="pag-credito">R$ 0,00</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Pix:</span>
+              <strong id="pag-pix">R$ 0,00</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts na ordem correta -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="menu.js"></script>
+
+<script>
+    const contasFechadasMock = [
+      {
+        numero: 101,
+        data: "2026-12-08",
+        entradas: 40.00,
+        bebidas: 32.00,
+        comidas: 60.00,
+        sobremesas: 20.00,
+        gorjetas: 17.20,
+        pagamentos: { dinheiro: 50.00, debito: 0, credito: 119.20, pix: 0 }
+      },
+      {
+        numero: 102,
+        data: "2026-12-08",
+        entradas: 20.00,
+        bebidas: 48.00,
+        comidas: 120.00,
+        sobremesas: 0,
+        gorjetas: 28.80,
+        pagamentos: { dinheiro: 0, debito: 100.00, credito: 0, pix: 116.80 }
+      },
+      {
+        numero: 103,
+        data: "2026-12-07",
+        entradas: 60.00,
+        bebidas: 80.00,
+        comidas: 90.00,
+        sobremesas: 40.00,
+        gorjetas: 30.00,
+        pagamentos: { dinheiro: 100.00, debito: 0, credito: 0, pix: 200.00 }
+      }
+    ];
+
+    function formatarReais(valor) {
+      return "R$ " + valor.toFixed(2).replace(".", ",");
+    }
+
+    // Verifica se a data DD/MM/YYYY realmente existe no calendário (barra 31/04, 30/02, etc.)
+    function validarDataReal(dataBR) {
+      const partes = dataBR.split("/");
+      if (partes.length !== 3) {
+        return false;
+      }
+
+      const dia = Number(partes[0]);
+      const mes = Number(partes[1]);
+      const ano = Number(partes[2]);
+
+      if (ano < 1900 || ano > 2100) {
+        return false;
+      }
+      if (mes < 1 || mes > 12) {
+        return false;
+      }
+      if (dia < 1 || dia > 31) {
+        return false;
+      }
+
+      const dataTeste = new Date(ano, mes - 1, dia);
+      if (
+        dataTeste.getFullYear() !== ano ||
+        dataTeste.getMonth() !== mes - 1 ||
+        dataTeste.getDate() !== dia
+      ) {
+        return false;
+      }
+
+      return true;
+    }
+
+    function converterParaIso(dataBR) {
+      const partes = dataBR.split("/");
+      return `${partes[2]}-${partes[1]}-${partes[0]}`;
+    }
+
+    // Máscara automática com trava imediata para dia (01-31) e mês (01-12)
+    function aplicarMascaraData(event) {
+      let numeros = event.target.value.replace(/\D/g, "");
+
+      if (numeros.length >= 2) {
+        let dia = Number(numeros.slice(0, 2));
+        if (dia === 0) {
+          dia = 1;
+        } else if (dia > 31) {
+          dia = 31;
+        }
+        numeros = String(dia).padStart(2, "0") + numeros.slice(2);
+      }
+
+      if (numeros.length >= 4) {
+        let mes = Number(numeros.slice(2, 4));
+        if (mes === 0) {
+          mes = 1;
+        } else if (mes > 12) {
+          mes = 12;
+        }
+        numeros = numeros.slice(0, 2) + String(mes).padStart(2, "0") + numeros.slice(4);
+      }
+
+      let formatado = numeros;
+      if (numeros.length > 2) {
+        formatado = numeros.slice(0, 2) + "/" + numeros.slice(2);
+      }
+      if (numeros.length > 4) {
+        formatado = numeros.slice(0, 2) + "/" + numeros.slice(2, 4) + "/" + numeros.slice(4, 8);
+      }
+
+      event.target.value = formatado;
+    }
+
+    function gerarRelatorio(event) {
+      event.preventDefault();
+
+      const dataInicioBR = document.getElementById("data-inicio").value;
+      const dataFimBR = document.getElementById("data-fim").value;
+
+      if (!validarDataReal(dataInicioBR)) {
+        alert("Data Inicial inválida! Verifique o dia e o mês (ex: fevereiro não tem dia 30).");
+        return;
+      }
+
+      if (!validarDataReal(dataFimBR)) {
+        alert("Data Final inválida! Verifique o dia e o mês (ex: fevereiro não tem dia 30).");
+        return;
+      }
+
+      const dataInicioIso = converterParaIso(dataInicioBR);
+      const dataFimIso = converterParaIso(dataFimBR);
+
+      if (dataInicioIso > dataFimIso) {
+        alert("A data inicial não pode ser maior que a data final!");
+        return;
+      }
+
+      let totalContas = 0;
+      let faturamentoTotal = 0;
+
+      let somaEntradas = 0;
+      let somaBebidas = 0;
+      let somaComidas = 0;
+      let somaSobremesas = 0;
+      let somaGorjetas = 0;
+
+      let somaDinheiro = 0;
+      let somaDebito = 0;
+      let somaCredito = 0;
+      let somaPix = 0;
+
+      for (const conta of contasFechadasMock) {
+        if (conta.data >= dataInicioIso && conta.data <= dataFimIso) {
+          totalContas += 1;
+
+          somaEntradas += conta.entradas;
+          somaBebidas += conta.bebidas;
+          somaComidas += conta.comidas;
+          somaSobremesas += conta.sobremesas;
+          somaGorjetas += conta.gorjetas;
+
+          somaDinheiro += conta.pagamentos.dinheiro;
+          somaDebito += conta.pagamentos.debito;
+          somaCredito += conta.pagamentos.credito;
+          somaPix += conta.pagamentos.pix;
+
+          const totalDessaConta = conta.entradas + conta.bebidas + conta.comidas + conta.sobremesas + conta.gorjetas;
+          faturamentoTotal += totalDessaConta;
+        }
+      }
+
+      let ticketMedio = 0;
+      if (totalContas > 0) {
+        ticketMedio = faturamentoTotal / totalContas;
+      }
+
+      document.getElementById("rel-periodo").textContent = `${dataInicioBR} a ${dataFimBR}`;
+      document.getElementById("rel-total-contas").textContent = totalContas;
+      document.getElementById("rel-ticket-medio").textContent = formatarReais(ticketMedio);
+      document.getElementById("rel-faturamento-total").textContent = formatarReais(faturamentoTotal);
+
+      document.getElementById("det-entradas").textContent = formatarReais(somaEntradas);
+      document.getElementById("det-bebidas").textContent = formatarReais(somaBebidas);
+      document.getElementById("det-comidas").textContent = formatarReais(somaComidas);
+      document.getElementById("det-sobremesas").textContent = formatarReais(somaSobremesas);
+      document.getElementById("det-gorjetas").textContent = formatarReais(somaGorjetas);
+
+      document.getElementById("pag-dinheiro").textContent = formatarReais(somaDinheiro);
+      document.getElementById("pag-debito").textContent = formatarReais(somaDebito);
+      document.getElementById("pag-credito").textContent = formatarReais(somaCredito);
+      document.getElementById("pag-pix").textContent = formatarReais(somaPix);
+
+      document.getElementById("box-relatorio").classList.remove("d-none");
+    }
+
+    function inicializarDatasPadrao() {
+      const agora = new Date();
+      const dia = String(agora.getDate()).padStart(2, "0");
+      const mes = String(agora.getMonth() + 1).padStart(2, "0");
+      const ano = agora.getFullYear();
+      const hojeBR = `${dia}/${mes}/${ano}`;
+
+      document.getElementById("data-inicio").value = hojeBR;
+      document.getElementById("data-fim").value = hojeBR;
+    }
+
+    document.getElementById("data-inicio").addEventListener("input", aplicarMascaraData);
+    document.getElementById("data-fim").addEventListener("input", aplicarMascaraData);
+    document.getElementById("form-filtro-relatorio").addEventListener("submit", gerarRelatorio);
+
+    inicializarDatasPadrao();
+  </script>
+</body>
+</html>
