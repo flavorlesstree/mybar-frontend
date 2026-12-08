@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>MyBar - Configuração de Sistema</title>
+</head>
+<body class="bg-light">
+  <div id="menu-container"></div>
+
+  <div class="container mt-4">
+    <h2 class="mb-3 text-center">Configuração de Valor de Ingresso</h2>
+    <div class="card p-3 mb-4 shadow-sm">
+      <form id="form-ingressos">
+        <!-- Ingresso masculino -->
+        <div class="mb-3">
+          <label for="ing-m" class="form-label">Ingresso masculino*:</label>
+          <div class="input-group"> 
+            <span class="input-group-text">R$</span>
+            <input type="number" class="form-control" id="ing-m" step="0.01" min="0" required>
+          </div>
+        </div>
+
+        <!-- Ingresso feminino -->
+        <div class="mb-3"> 
+          <label for="ing-f" class="form-label">Ingresso feminino*:</label>
+          <div class="input-group"> 
+            <span class="input-group-text">R$</span>
+            <input type="number" class="form-control" id="ing-f" step="0.01" min="0" required>
+          </div>
+        </div>
+
+        <!-- Botões -->
+        <div class="col-12 text-center mt-3 d-flex justify-content-center gap-2 flex-wrap"> 
+          <button class="btn btn-success" type="submit">Salvar</button>
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-atendimento" onclick="abrirModal('liberacao')">Liberação de Atendimentos</button>
+          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modal-atendimento" onclick="abrirModal('fechamento')">Fechamento de Atendimentos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Liberação e Fechamento -->
+  <div class="modal fade" id="modal-atendimento" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"> 
+      <div class="modal-content p-3"> 
+        <div class="modal-header justify-content-center">
+          <h4 class="modal-title" id="modal-titulo">Liberação de Atendimentos</h4>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="data-atual" class="form-label">Data:</label>
+            <input type="text" id="data-atual" class="form-control" readonly>
+          </div>
+
+          <div class="mb-3">
+            <label for="hora-atual" class="form-label">Hora:</label>
+            <input type="text" id="hora-atual" class="form-control" readonly>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button type="button" id="btn-confirmar-modal" class="btn btn-success">Liberar Atendimento</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts na ordem correta -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="menu.js"></script>
+
+  <script>
+    let modoAtual = "";
+
+    // Função auxiliar para preencher data (dd/mm/yyyy) e hora (HH:MM) atuais
+    function preencherDataHoraAtual() {
+      const agora = new Date();
+
+      const dia = String(agora.getDate()).padStart(2, "0");
+      const mes = String(agora.getMonth() + 1).padStart(2, "0");
+      const ano = agora.getFullYear();
+      document.getElementById("data-atual").value = `${dia}/${mes}/${ano}`;
+
+      const horas = String(agora.getHours()).padStart(2, "0");
+      const minutos = String(agora.getMinutes()).padStart(2, "0");
+      document.getElementById("hora-atual").value = `${horas}:${minutos}`;
+    }
+
+    // Adapta o modal único para Liberação ou Fechamento
+    function abrirModal(modo) {
+      modoAtual = modo;
+      preencherDataHoraAtual();
+
+      const titulo = document.getElementById("modal-titulo");
+      const btnConfirmar = document.getElementById("btn-confirmar-modal");
+
+      if (modo === "liberacao") {
+        titulo.textContent = "Liberação de Atendimentos";
+        btnConfirmar.textContent = "Liberar Atendimento";
+        btnConfirmar.className = "btn btn-success";
+      } else if (modo === "fechamento") {
+        titulo.textContent = "Fechamento de Atendimentos";
+        btnConfirmar.textContent = "Fechar Atendimento";
+        btnConfirmar.className = "btn btn-danger";
+      }
+    }
+
+    // Confirma a liberação ou o fechamento
+    function confirmarAcaoModal() {
+      const data = document.getElementById("data-atual").value;
+      const hora = document.getElementById("hora-atual").value;
+
+      if (modoAtual === "liberacao") {
+        alert(`Atendimentos liberados em ${data} às ${hora}!`);
+      } else if (modoAtual === "fechamento") {
+        alert(`Atendimentos encerrados em ${data} às ${hora}!`);
+      }
+
+      const modalInstancia = bootstrap.Modal.getInstance(document.getElementById("modal-atendimento"));
+      modalInstancia.hide();
+    }
+
+    // Salva os valores dos ingressos
+    function salvarIngressos(event) {
+      event.preventDefault();
+      const masc = document.getElementById("ing-m").value;
+      const fem = document.getElementById("ing-f").value;
+      alert(`Valores salvos! Masculino: R$ ${masc} | Feminino: R$ ${fem}`);
+    }
+
+    // Liga os eventos
+    document.getElementById("btn-confirmar-modal").addEventListener("click", confirmarAcaoModal);
+    document.getElementById("form-ingressos").addEventListener("submit", salvarIngressos);
+  </script>
+</body>
+</html>
