@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBar - Gestão de Itens do Cardápio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <div id="menu-container"></div>
+
+  <div class="container mt-4">
+    <h3 class="mb-3">Gestão de Itens do Cardápio</h3>
+
+    <!-- Bloco de Pesquisa por Itens -->
+    <div class="card p-3 mb-4 shadow-sm">
+      <h5 class="mb-3">Pesquisa por Itens</h5>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label for="filtro-codigo" class="form-label">Código:</label>
+          <input type="number" id="filtro-codigo" class="form-control" max="9999" placeholder="Ex: 1010">
+        </div>
+        <div class="col-md-5">
+          <label for="filtro-descricao" class="form-label">Descrição:</label>
+          <input type="text" id="filtro-descricao" class="form-control" maxlength="255" placeholder="Ex: Coca-cola, Pastéis...">
+        </div>
+        <div class="col-md-4">
+          <label for="filtro-tipo" class="form-label">Tipo de Item:</label>
+          <select id="filtro-tipo" class="form-select">
+            <option value="">Todos os tipos</option>
+            <!-- Preenchido via JS com os tipos pré-cadastrados -->
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-3 d-flex gap-2">
+        <button type="button" id="btn-pesquisar" class="btn btn-primary">Pesquisar</button>
+        <button type="button" id="btn-novo-item" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modal-item" onclick="abrirModal('novo')">Novo Item</button>
+      </div>
+    </div>
+
+    <!-- Tabela de Itens do Cardápio -->
+    <div class="card p-3 shadow-sm">
+      <h5 class="mb-3">Tabela de Itens do Cardápio</h5>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Código</th>
+              <th>Descrição</th>
+              <th>Tipo</th>
+              <th>Valor Unitário</th>
+              <th>Gorjeta</th>
+              <th>Comandos</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-itens-corpo">
+            <!-- Linhas geradas via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Único (Inclusão / Alteração / Visualização) -->
+  <div class="modal fade" id="modal-item" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content p-3">
+        
+        <div class="modal-header justify-content-center">
+          <h4 class="modal-title" id="modal-item-titulo">Inclusão de Item</h4>
+        </div>
+
+        <form id="form-item">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="codigo" class="form-label">Código*:</label>
+              <input type="number" id="codigo" class="form-control" min="1000" max="9999" placeholder="Número com 4 dígitos (ex: 2010)" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="descricao-modal" class="form-label">Descrição*:</label>
+              <input type="text" id="descricao-modal" class="form-control" maxlength="255" placeholder="Ex: Coca-cola 290ml" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="tipo-item-modal" class="form-label">Tipo de Item*:</label>
+              <select id="tipo-item-modal" class="form-select" required>
+                <option value="">Selecione um tipo...</option>
+                <!-- Preenchido via JS -->
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="valor-unitario" class="form-label">Valor Unitário*:</label>
+              <div class="input-group">
+                <span class="input-group-text">R$</span>
+                <input type="number" id="valor-unitario" class="form-control" step="0.01" min="0.01" placeholder="8.00" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="gorjeta" class="form-label">Gorjeta*:</label>
+              <div class="input-group">
+                <input type="number" id="gorjeta" class="form-control" min="0" max="100" required>
+                <span class="input-group-text">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer justify-content-center">
+            <button type="submit" id="btn-salvar-item" class="btn btn-success">Salvar</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="menu.js"></script>
+
+<script>
+  // 1. Listas de dados (igual a lista de dicionários no Python)
+  const tiposCadastradosMock = [
+    { codigo: 10, descricao: "Bebida", gorjeta: 10 },
+    { codigo: 20, descricao: "Tira Gosto", gorjeta: 20 },
+    { codigo: 30, descricao: "Sobremesa", gorjeta: 10 }
+  ];
+
+  let itensMock = [
+    { codigo: 1010, descricao: "Coca-cola 290ml", tipoCodigo: 10, valorUnitario: 8.00, gorjeta: 10, temContaAssociada: true, ativo: true },
+    { codigo: 2010, descricao: "Filé Com Fritas", tipoCodigo: 20, valorUnitario: 60.00, gorjeta: 20, temContaAssociada: false, ativo: true },
+    { codigo: 2050, descricao: "Sorvete de Abóbora", tipoCodigo: 30, valorUnitario: 20.00, gorjeta: 10, temContaAssociada: false, ativo: true }
+  ];
+
+  // Função auxiliar para achar um item pelo código (substitui o .find)
+  function buscarPorCodigo(lista, codigoProcurado) {
+    for (const elemento of lista) {
+      if (elemento.codigo === codigoProcurado) {
+        return elemento;
+      }
+    }
+    return null;
+  }
+
+  // Preenche os <select> de Tipo de Item
+  function carregarSelectTipos() {
+    const selectFiltro = document.getElementById("filtro-tipo");
+    const selectModal = document.getElementById("tipo-item-modal");
+
+    for (const tipo of tiposCadastradosMock) {
+      selectFiltro.innerHTML += `<option value="${tipo.codigo}">${tipo.descricao}</option>`;
+      selectModal.innerHTML += `<option value="${tipo.codigo}">${tipo.descricao}</option>`;
+    }
+  }
+
+  // Ao escolher um Tipo no modal, preenche a gorjeta automaticamente
+  function atualizarGorjetaAutomatica() {
+    const codigoTipo = Number(document.getElementById("tipo-item-modal").value);
+    const tipoEncontrado = buscarPorCodigo(tiposCadastradosMock, codigoTipo);
+
+    if (tipoEncontrado !== null) {
+      document.getElementById("gorjeta").value = tipoEncontrado.gorjeta;
+    }
+  }
+
+  // Desenha as linhas da tabela
+  function renderizarTabela(listaDeItens) {
+    const tbody = document.getElementById("tabela-itens-corpo");
+    tbody.innerHTML = "";
+
+    for (const item of listaDeItens) {
+      if (item.ativo === true) {
+        const tipoObj = buscarPorCodigo(tiposCadastradosMock, item.tipoCodigo);
+        const nomeTipo = tipoObj ? tipoObj.descricao : "Desconhecido";
+        const valorFormatado = item.valorUnitario.toFixed(2).replace(".", ",");
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${item.codigo}</td>
+            <td>${item.descricao}</td>
+            <td>${nomeTipo}</td>
+            <td>R$ ${valorFormatado}</td>
+            <td>${item.gorjeta}%</td>
+            <td>
+              <button class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modal-item" onclick="abrirModal('visualizar', ${item.codigo})">Visualizar</button>
+              <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#modal-item" onclick="abrirModal('alterar', ${item.codigo})">Alterar</button>
+              <button class="btn btn-danger btn-sm" onclick="excluirItem(${item.codigo})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+  }
+
+  // Filtra os itens quando clica em Pesquisar
+  function pesquisarItens() {
+    const filtroCod = document.getElementById("filtro-codigo").value;
+    const filtroDesc = document.getElementById("filtro-descricao").value.toLowerCase();
+    const filtroTipo = document.getElementById("filtro-tipo").value;
+
+    const listaFiltrada = [];
+
+    for (const item of itensMock) {
+      const bateCodigo = (filtroCod === "") || (item.codigo === Number(filtroCod));
+      const bateDesc = item.descricao.toLowerCase().includes(filtroDesc);
+      const bateTipo = (filtroTipo === "") || (item.tipoCodigo === Number(filtroTipo));
+
+      if (bateCodigo && bateDesc && bateTipo) {
+        listaFiltrada.push(item); // igual ao .append() do Python
+      }
+    }
+
+    renderizarTabela(listaFiltrada);
+  }
+
+  // Abre o modal (novo, alterar ou visualizar)
+  function abrirModal(modo, codigo = null) {
+    const titulo = document.getElementById("modal-item-titulo");
+    const inputCodigo = document.getElementById("codigo");
+    const inputDesc = document.getElementById("descricao-modal");
+    const selectTipo = document.getElementById("tipo-item-modal");
+    const inputValor = document.getElementById("valor-unitario");
+    const inputGorjeta = document.getElementById("gorjeta");
+    const btnSalvar = document.getElementById("btn-salvar-item");
+
+    // Destrava tudo
+    inputCodigo.disabled = false;
+    inputDesc.disabled = false;
+    selectTipo.disabled = false;
+    inputValor.disabled = false;
+    inputGorjeta.disabled = false;
+    btnSalvar.style.display = "inline-block";
+
+    if (modo === "novo") {
+      titulo.textContent = "Inclusão de Item";
+      document.getElementById("form-item").reset();
+    } else {
+      const item = buscarPorCodigo(itensMock, codigo);
+      inputCodigo.value = item.codigo;
+      inputDesc.value = item.descricao;
+      selectTipo.value = item.tipoCodigo;
+      inputValor.value = item.valorUnitario.toFixed(2);
+      inputGorjeta.value = item.gorjeta;
+
+      inputCodigo.disabled = true;
+
+      if (modo === "alterar") {
+        titulo.textContent = "Alteração de Item";
+      } else if (modo === "visualizar") {
+        titulo.textContent = "Visualização de Item";
+        inputDesc.disabled = true;
+        selectTipo.disabled = true;
+        inputValor.disabled = true;
+        inputGorjeta.disabled = true;
+        btnSalvar.style.display = "none";
+      }
+    }
+  }
+
+  // Salva o formulário do modal
+  function salvarItem(event) {
+    event.preventDefault();
+
+    const codigoVal = Number(document.getElementById("codigo").value);
+    const descVal = document.getElementById("descricao-modal").value;
+    const tipoVal = Number(document.getElementById("tipo-item-modal").value);
+    const valorVal = parseFloat(document.getElementById("valor-unitario").value);
+    const gorjetaVal = Number(document.getElementById("gorjeta").value);
+
+    const ehInclusao = !document.getElementById("codigo").disabled;
+
+    if (ehInclusao) {
+      const jaExiste = buscarPorCodigo(itensMock, codigoVal);
+      if (jaExiste !== null) {
+        alert("Erro: Já existe um item cadastrado com esse código!");
+        return;
+      }
+
+      itensMock.push({
+        codigo: codigoVal,
+        descricao: descVal,
+        tipoCodigo: tipoVal,
+        valorUnitario: valorVal,
+        gorjeta: gorjetaVal,
+        temContaAssociada: false,
+        ativo: true
+      });
+    } else {
+      const itemExistente = buscarPorCodigo(itensMock, codigoVal);
+      itemExistente.descricao = descVal;
+      itemExistente.tipoCodigo = tipoVal;
+      itemExistente.valorUnitario = valorVal;
+      itemExistente.gorjeta = gorjetaVal;
+    }
+
+    renderizarTabela(itensMock);
+
+    const modalInstancia = bootstrap.Modal.getInstance(document.getElementById("modal-item"));
+    modalInstancia.hide();
+  }
+
+  // Exclui ou desativa o item
+  function excluirItem(codigo) {
+    if (confirm("Tem certeza que deseja excluir este item?")) {
+      const item = buscarPorCodigo(itensMock, codigo);
+
+      if (item !== null) {
+        if (item.temContaAssociada === true) {
+          item.ativo = false;
+          alert("Este item possui contas associadas e foi apenas desativado (ocultado do cardápio).");
+        } else {
+          const novaLista = [];
+          for (const i of itensMock) {
+            if (i.codigo !== codigo) {
+              novaLista.push(i);
+            }
+          }
+          itensMock = novaLista;
+          alert("Item excluído definitivamente com sucesso!");
+        }
+        renderizarTabela(itensMock);
+      }
+    }
+  }
+
+  // Liga os eventos aos elementos da tela e inicia
+  document.getElementById("tipo-item-modal").addEventListener("change", atualizarGorjetaAutomatica);
+  document.getElementById("btn-pesquisar").addEventListener("click", pesquisarItens);
+  document.getElementById("form-item").addEventListener("submit", salvarItem);
+
+  carregarSelectTipos();
+  renderizarTabela(itensMock);
+</script>
+</body>
+</html>

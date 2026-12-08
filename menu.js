@@ -1,8 +1,10 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const container = document.getElementById("navbar-container");
-  if (!container) return;
+function carregarMenu() {
+  const container = document.getElementById("menu-container");
+  if (container === null) {
+    return;
+  }
 
-  // 1. Injeta o HTML da Navbar com todos os links do sistema
+  // Injeta o HTML do menu com todos os links do sistema
   container.innerHTML = `
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3 mb-4">
       <a class="navbar-brand fw-bold" href="#">MyBar</a>
@@ -17,10 +19,10 @@ document.addEventListener("DOMContentLoaded", () => {
             <a class="nav-link" href="contas.html">Contas</a>
           </li>
           <li class="nav-item menu-item" data-perfis="ADMINISTRADOR">
-            <a class="nav-link" href="cardapio.html">Cardápio</a>
+            <a class="nav-link" href="cardapio.html">Gestão Cardápio</a>
           </li>
           <li class="nav-item menu-item" data-perfis="ADMINISTRADOR">
-            <a class="nav-link" href="tipos.html">Tipos de Itens</a>
+            <a class="nav-link" href="tipos-itens.html">Tipos de Itens</a>
           </li>
           <li class="nav-item menu-item" data-perfis="ADMINISTRADOR">
             <a class="nav-link" href="usuarios.html">Usuários</a>
@@ -47,18 +49,22 @@ document.addEventListener("DOMContentLoaded", () => {
     </nav>
   `;
 
-  // 2. Filtra o que aparece conforme o perfil salvo no Login
+  // Filtra o que aparece conforme o perfil salvo no Login
   const perfilLogado = localStorage.getItem("perfil") || "ADMINISTRADOR";
+  const itensDoMenu = document.querySelectorAll(".menu-item");
 
-  document.querySelectorAll(".menu-item").forEach(item => {
+  for (const item of itensDoMenu) {
     const perfisPermitidos = item.getAttribute("data-perfis").split(",");
     if (!perfisPermitidos.includes(perfilLogado)) {
       item.classList.add("d-none");
     }
-  });
-});
+  }
+}
 
 function sair() {
   localStorage.clear();
   window.location.href = "login.html";
 }
+
+// Executa a função assim que a página terminar de carregar
+document.addEventListener("DOMContentLoaded", carregarMenu);
