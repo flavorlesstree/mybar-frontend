@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBar - Registro de Contas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div id="menu-container"></div>
+
+  <div class="container mt-4 mb-5">
+    <h2 class="mb-3 text-center">Registro de Contas</h2>
+
+    <!-- Pesquisa por Contas -->
+    <div class="card p-3 mb-4 shadow-sm">
+      <h4 class="mb-3 text-center">Pesquisa por Contas</h4>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label for="filtro-numero" class="form-label">Número Conta:</label>
+          <input type="number" id="filtro-numero" class="form-control" min="1" max="9999" placeholder="Ex: 120">
+        </div>
+        <div class="col-md-3">
+          <label for="filtro-cpf" class="form-label">CPF:</label>
+          <input type="text" id="filtro-cpf" class="form-control" maxlength="14" placeholder="123.456.789-10">
+        </div>
+        <div class="col-md-4">
+          <label for="filtro-nome" class="form-label">Nome:</label>
+          <input type="text" id="filtro-nome" class="form-control" maxlength="255" placeholder="Raimundo Moura">
+        </div>
+        <div class="col-md-2">
+          <label for="filtro-aberta" class="form-label">Aberta?</label>
+          <select id="filtro-aberta" class="form-select">
+            <option value="">Todas</option>
+            <option value="sim" selected>Sim</option>
+            <option value="nao">Não</option>
+          </select>
+        </div>
+        <div class="col-12 text-center mt-3">
+          <button type="button" id="btn-pesquisar" class="btn btn-primary px-4">Pesquisar</button>
+          <button type="button" id="btn-nova-conta" class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#modal-conta" onclick="abrirModalConta('novo')">Nova Conta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela de Contas Registradas -->
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>CPF</th>
+            <th>Nome</th>
+            <th>Celular</th>
+            <th>Número</th>
+            <th>Aberta?</th>
+            <th>Comandos</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-contas-registradas">
+          <!-- preenchido pelo js -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Edição / Criação / Visualização de Conta -->
+  <div class="modal fade" id="modal-conta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content p-3">
+        <div class="modal-header justify-content-center">
+          <h4 class="modal-title" id="modal-conta-titulo">Tela de Edição Conta</h4>
+        </div>
+
+        <form id="form-conta">
+          <div class="modal-body">
+            <div class="mb-2">
+              <label for="conta-cpf" class="form-label">CPF*:</label>
+              <input type="text" id="conta-cpf" class="form-control" maxlength="14" placeholder="123.456.789-10" required>
+            </div>
+
+            <div class="mb-2">
+              <label for="conta-nome" class="form-label">Nome*:</label>
+              <input type="text" id="conta-nome" class="form-control" maxlength="255" placeholder="Digite o nome..." required>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-md-7">
+                <label for="conta-celular" class="form-label">Celular*:</label>
+                <input type="text" id="conta-celular" class="form-control" maxlength="13" placeholder="86 98888-8888" required>
+              </div>
+              <div class="col-md-5">
+                <label for="conta-sexo" class="form-label">Sexo*:</label>
+                <select id="conta-sexo" class="form-select">
+                  <option value="masculino">Masculino</option>
+                  <option value="feminino">Feminino</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-md-4">
+                <label for="conta-data" class="form-label">Data*:</label>
+                <input type="text" id="conta-data" class="form-control" readonly>
+              </div>
+              <div class="col-md-4">
+                <label for="conta-hora" class="form-label">Hora*:</label>
+                <input type="text" id="conta-hora" class="form-control" readonly>
+              </div>
+              <div class="col-md-4">
+                <label for="conta-numero" class="form-label">Número Conta*:</label>
+                <input type="number" id="conta-numero" class="form-control" min="1" max="999" placeholder="120" required>
+              </div>
+            </div>
+
+            <div id="bloco-auth-conta" class="row g-2 mt-1">
+              <div class="col-md-6">
+                <label for="conta-cod-garcom" class="form-label">Código Garçom*:</label>
+                <input type="number" id="conta-cod-garcom" class="form-control" max="9999" placeholder="Ex: 1010">
+              </div>
+              <div class="col-md-6">
+                <label for="conta-senha-garcom" class="form-label">Senha*:</label>
+                <input type="password" id="conta-senha-garcom" class="form-control" maxlength="4" placeholder="Ex: 9999">
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer justify-content-center">
+            <button type="submit" id="btn-salvar-conta" class="btn btn-success">Salvar</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Registro de Itens em Conta -->
+  <div class="modal fade" id="modal-itens-conta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content p-3">
+        <div class="modal-header justify-content-center">
+          <h4 class="modal-title">Registro de Itens em Conta</h4>
+        </div>
+
+        <div class="modal-body">
+          <!-- Cabeçalho da Conta -->
+          <div class="row g-2 mb-3 bg-light p-2 rounded border">
+            <div class="col-md-3">
+              <label class="form-label small mb-0">Número*:</label>
+              <input type="text" id="lanc-numero" class="form-control form-control-sm" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small mb-0">CPF*:</label>
+              <input type="text" id="lanc-cpf" class="form-control form-control-sm" readonly>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small mb-0">Nome*:</label>
+              <input type="text" id="lanc-nome" class="form-control form-control-sm" readonly>
+            </div>
+          </div>
+
+          <!-- Inserir Novo Item -->
+          <form id="form-inserir-item" class="border p-3 rounded mb-3">
+            <div class="row g-2">
+              <div class="col-md-3">
+                <label for="lanc-cod-item" class="form-label">Código*:</label>
+                <input type="number" id="lanc-cod-item" class="form-control" max="9999" placeholder="Ex: 1201" required>
+              </div>
+              <div class="col-md-6">
+                <label for="lanc-desc-item" class="form-label">Descrição*:</label>
+                <input type="text" id="lanc-desc-item" class="form-control" readonly>
+              </div>
+              <div class="col-md-3">
+                <label for="lanc-valor-unit" class="form-label">Valor Unitário*:</label>
+                <input type="text" id="lanc-valor-unit" class="form-control" readonly>
+              </div>
+
+              <div class="col-md-4">
+                <label for="lanc-qtd" class="form-label">Quantidade*:</label>
+                <input type="number" id="lanc-qtd" class="form-control" min="1" max="99" value="1" required>
+              </div>
+              <div class="col-md-4">
+                <label for="lanc-cod-garcom" class="form-label">Código Garçom*:</label>
+                <input type="number" id="lanc-cod-garcom" class="form-control" max="9999" placeholder="1010" required>
+              </div>
+              <div class="col-md-4">
+                <label for="lanc-senha-garcom" class="form-label">Senha*:</label>
+                <input type="password" id="lanc-senha-garcom" class="form-control" maxlength="4" placeholder="9999" required>
+              </div>
+
+              <div class="col-12 text-center mt-2">
+                <button type="submit" class="btn btn-primary btn-sm px-4">Inserir</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Tabela de Itens na Conta -->
+          <h6 class="fw-bold">Itens na Conta</h6>
+          <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered align-middle">
+              <thead class="table-secondary">
+                <tr>
+                  <th>Código</th>
+                  <th>Descrição</th>
+                  <th>Quantidade</th>
+                  <th>Valor</th>
+                  <th>Comandos</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-itens-lancados"></tbody>
+            </table>
+          </div>
+
+          <!-- Bloco de Confirmação de Exclusão de Item (Admin) -->
+          <div id="box-excluir-item-admin" class="card p-3 border-danger bg-light d-none">
+            <h6 class="text-danger fw-bold text-center">Confirmação de Exclusão de Item</h6>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label for="admin-user-item" class="form-label small">Usuário Administrador*:</label>
+                <input type="text" id="admin-user-item" class="form-control form-control-sm" maxlength="100" placeholder="joaolimao">
+              </div>
+              <div class="col-md-6">
+                <label for="admin-pass-item" class="form-label small">Senha*:</label>
+                <input type="password" id="admin-pass-item" class="form-control form-control-sm" maxlength="100">
+              </div>
+              <div class="col-12 text-center mt-2">
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmarExclusaoItem()">Confirmar Exclusão</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="cancelarExclusaoItem()">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-success" onclick="salvarItensConta()">Salvar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Fechamento de Conta -->
+  <div class="modal fade" id="modal-fechar-conta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content p-3">
+        <div class="modal-header justify-content-center">
+          <h4 class="modal-title">Fechamento de Conta</h4>
+        </div>
+
+        <div class="modal-body">
+          <!-- Resumo da Conta -->
+          <div class="row g-2 mb-3 bg-light p-2 rounded border">
+            <div class="col-md-2">
+              <label class="form-label small mb-0">Número*:</label>
+              <input type="text" id="fech-numero" class="form-control form-control-sm fw-bold" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small mb-0">CPF*:</label>
+              <input type="text" id="fech-cpf" class="form-control form-control-sm" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small mb-0">Nome*:</label>
+              <input type="text" id="fech-nome" class="form-control form-control-sm" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small mb-0">Valor Total*:</label>
+              <input type="text" id="fech-valor-total" class="form-control form-control-sm fw-bold text-danger" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small mb-0">Total de Pagamentos*:</label>
+              <input type="text" id="fech-total-pagamentos" class="form-control form-control-sm fw-bold text-success" readonly>
+            </div>
+          </div>
+
+          <!-- Inserir Pagamento -->
+          <form id="form-inserir-pagamento" class="border p-3 rounded mb-3">
+            <div class="row g-2">
+              <div class="col-md-3">
+                <label for="fech-valor-pago" class="form-label">Valor Pago*:</label>
+                <div class="input-group">
+                  <span class="input-group-text">R$</span>
+                  <input type="number" id="fech-valor-pago" class="form-control" step="0.01" min="0.01" required>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <label for="fech-forma-pag" class="form-label">Forma de Pagamento*:</label>
+                <select id="fech-forma-pag" class="form-select">
+                  <option value="Crédito">Crédito</option>
+                  <option value="Débito">Débito</option>
+                  <option value="Pix">Pix</option>
+                  <option value="Espécie">Espécie</option>
+                  <option value="Entrega de Itens">Entrega de Itens</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="fech-cod-garcom" class="form-label">Código Garçom*:</label>
+                <input type="number" id="fech-cod-garcom" class="form-control" max="9999" placeholder="1010" required>
+              </div>
+              <div class="col-md-3">
+                <label for="fech-senha-garcom" class="form-label">Senha*:</label>
+                <input type="password" id="fech-senha-garcom" class="form-control" maxlength="4" placeholder="9999" required>
+              </div>
+              <div class="col-12 text-center mt-2">
+                <button type="submit" class="btn btn-primary btn-sm px-4">Inserir Pagamento</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Itens na Conta (com Ingresso e Gorjeta calculados) -->
+          <h6 class="fw-bold">Itens na Conta (com Ingresso e Gorjeta)</h6>
+          <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered align-middle">
+              <thead class="table-secondary">
+                <tr>
+                  <th>Código</th>
+                  <th>Descrição</th>
+                  <th>Quant</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-fechamento-itens"></tbody>
+            </table>
+          </div>
+
+          <!-- Pagamentos Registrados -->
+          <h6 class="fw-bold">Pagamentos</h6>
+          <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered align-middle">
+              <thead class="table-secondary">
+                <tr>
+                  <th>Forma</th>
+                  <th>Valor</th>
+                  <th>Comandos</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-fechamento-pagamentos"></tbody>
+            </table>
+          </div>
+
+          <!-- Bloco de Confirmação de Exclusão de Pagamento (Admin) -->
+          <div id="box-excluir-pag-admin" class="card p-3 border-danger bg-light d-none">
+            <h6 class="text-danger fw-bold text-center">Confirmação de Exclusão de Pagamento</h6>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label for="admin-user-pag" class="form-label small">Usuário Administrador*:</label>
+                <input type="text" id="admin-user-pag" class="form-control form-control-sm" maxlength="100" placeholder="joaolimao">
+              </div>
+              <div class="col-md-6">
+                <label for="admin-pass-pag" class="form-label small">Senha*:</label>
+                <input type="password" id="admin-pass-pag" class="form-control form-control-sm" maxlength="100">
+              </div>
+              <div class="col-12 text-center mt-2">
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmarExclusaoPagamento()">Confirmar</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="cancelarExclusaoPagamento()">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-success" onclick="concluirFechamentoConta()">Concluir Fechamento</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts na ordem correta -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="menu.js"></script>
+
+  <script>
+    // Configurações de ingresso (UC3)
+    const configIngressos = {
+      masculino: 30.00,
+      feminino: 20.00
+    };
+
+    // Garçons válidos para validação de senha
+    const garconsMock = [
+      { codigo: 1010, nome: "João Aranha", senha: "9999" },
+      { codigo: 1001, nome: "Lucas Mendes", senha: "1234" }
+    ];
+
+    // Administradores válidos para exclusão de itens/pagamentos
+    const adminsMock = [
+      { usuario: "joaolimao", senha: "NinguemSabe!@#" },
+      { usuario: "admin", senha: "1234" }
+    ];
+
+    // Cardápio mockado com percentual de gorjeta ligado ao tipo
+    const cardapioMock = [
+      { codigo: 1201, descricao: "Coca cola 300ml", valor: 8.00, percGorjeta: 10 },
+      { codigo: 1234, descricao: "Red Bull", valor: 16.00, percGorjeta: 10 },
+      { codigo: 2004, descricao: "Batata Frita", valor: 20.00, percGorjeta: 20 },
+      { codigo: 1250, descricao: "Água", valor: 6.00, percGorjeta: 10 }
+    ];
+
+    // Contas mockadas
+    let contasMock = [
+      {
+        id: 1,
+        numero: 108,
+        cpf: "123.456.789-10",
+        nome: "Kelson Aires",
+        celular: "86 98888-8888",
+        sexo: "masculino",
+        data: "08/12/2026",
+        hora: "20:15",
+        aberta: true,
+        itens: [
+          { codigo: 1201, descricao: "Coca cola 300ml", quantidade: 2, valorUnitario: 8.00, percGorjeta: 10 },
+          { codigo: 2004, descricao: "Batata Frita", quantidade: 1, valorUnitario: 20.00, percGorjeta: 20 }
+        ],
+        pagamentos: [
+          { forma: "Espécie", valor: 20.00 }
+        ]
+      },
+      {
+        id: 2,
+        numero: 33,
+        cpf: "987.654.321-00",
+        nome: "Raimundo Moura",
+        celular: "86 99999-9999",
+        sexo: "masculino",
+        data: "07/12/2026",
+        hora: "21:32",
+        aberta: false,
+        itens: [
+          { codigo: 1234, descricao: "Red Bull", quantidade: 2, valorUnitario: 16.00, percGorjeta: 10 }
+        ],
+        pagamentos: [
+          { forma: "Pix", valor: 65.20 }
+        ]
+      }
+    ];
+
+    let idContaEditando = null;
+    let contaAtivaModal = null;
+    let itensTemporarios = [];
+    let indexItemParaExcluir = null;
+    let indexPagamentoParaExcluir = null;
+
+    // --- FUNÇÕES AUXILIARES ---
+    function formatarReais(valor) {
+      return "R$ " + valor.toFixed(2).replace(".", ",");
+    }
+
+    function obterDataHoraAtual() {
+      const agora = new Date();
+      const dia = String(agora.getDate()).padStart(2, "0");
+      const mes = String(agora.getMonth() + 1).padStart(2, "0");
+      const ano = agora.getFullYear();
+      const horas = String(agora.getHours()).padStart(2, "0");
+      const minutos = String(agora.getMinutes()).padStart(2, "0");
+      return { data: `${dia}/${mes}/${ano}`, hora: `${horas}:${minutos}` };
+    }
+
+    function buscarContaPorId(idProcurado) {
+      for (const conta of contasMock) {
+        if (conta.id === idProcurado) return conta;
+      }
+      return null;
+    }
+
+    function buscarItemCardapio(codigoProcurado) {
+      for (const item of cardapioMock) {
+        if (item.codigo === codigoProcurado) return item;
+      }
+      return null;
+    }
+
+    // Subfluxo: Verificação de Senha de Garçom
+    function verificarSenhaGarcom(codigoDigitado, senhaDigitada) {
+      for (const garcom of garconsMock) {
+        if (garcom.codigo === codigoDigitado && garcom.senha === senhaDigitada) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function verificarAdmin(usuarioDigitado, senhaDigitada) {
+      for (const admin of adminsMock) {
+        if (admin.usuario === usuarioDigitado && admin.senha === senhaDigitada) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // --- MÁSCARAS E VALIDAÇÃO DE CPF ---
+    function aplicarMascaraCPF(event) {
+      let valor = event.target.value.replace(/\D/g, "");
+      valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
+      valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
+      valor = valor.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+      event.target.value = valor;
+    }
+
+    function aplicarMascaraCelular(event) {
+      let valor = event.target.value.replace(/\D/g, "");
+      if (valor.length > 2) {
+        valor = valor.slice(0, 2) + " " + valor.slice(2);
+      }
+      if (valor.length > 8) {
+        valor = valor.slice(0, 8) + "-" + valor.slice(8, 12);
+      }
+      event.target.value = valor;
+    }
+
+    function validaCPF(cpf) {
+      cpf = cpf.replace(/\D+/g, "");
+      if (cpf.length !== 11) return false;
+      if (/^(\d)\1{10}$/.test(cpf)) return false;
+
+      let soma = 0;
+      for (let i = 1; i <= 9; i++) {
+        soma += parseInt(cpf.substring(i - 1, i)) * (11 - i);
+      }
+      let resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      if (resto !== parseInt(cpf.substring(9, 10))) return false;
+
+      soma = 0;
+      for (let i = 1; i <= 10; i++) {
+        soma += parseInt(cpf.substring(i - 1, i)) * (12 - i);
+      }
+      resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      if (resto !== parseInt(cpf.substring(10, 11))) return false;
+
+      return true;
+    }
+
+    // --- RENDERIZAÇÃO E PESQUISA ---
+    function renderizarTabelaContas(lista) {
+      const tbody = document.getElementById("tabela-contas-registradas");
+      tbody.innerHTML = "";
+
+      // Ordena pelo nome do cliente em ordem crescente (A -> Z)
+      const listaOrdenada = [...lista];
+      listaOrdenada.sort(function (a, b) {
+        return a.nome.localeCompare(b.nome);
+      });
+
+      if (listaOrdenada.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">Nenhuma conta encontrada.</td></tr>`;
+        return;
+      }
+
+      for (const conta of listaOrdenada) {
+        const textoAberta = conta.aberta ? "Sim" : "Não";
+        const travarSeFechada = conta.aberta ? "" : "disabled";
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${conta.cpf}</td>
+            <td>${conta.nome}</td>
+            <td>${conta.celular}</td>
+            <td class="fw-bold">${conta.numero}</td>
+            <td><span class="badge ${conta.aberta ? 'bg-success' : 'bg-secondary'}">${textoAberta}</span></td>
+            <td>
+              <button class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modal-conta" onclick="abrirModalConta('visualizar', ${conta.id})">Visualizar</button>
+              <button class="btn btn-warning btn-sm" ${travarSeFechada} data-bs-toggle="modal" data-bs-target="#modal-conta" onclick="abrirModalConta('alterar', ${conta.id})">Alterar</button>
+              <button class="btn btn-danger btn-sm" ${travarSeFechada} onclick="excluirConta(${conta.id})">Excluir</button>
+              <button class="btn btn-info btn-sm text-dark" ${travarSeFechada} data-bs-toggle="modal" data-bs-target="#modal-itens-conta" onclick="abrirModalItens(${conta.id})">Lançar Item</button>
+              <button class="btn btn-dark btn-sm" ${travarSeFechada} data-bs-toggle="modal" data-bs-target="#modal-fechar-conta" onclick="abrirModalFechamento(${conta.id})">Fechar Conta</button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function pesquisarContas() {
+      const numFiltro = document.getElementById("filtro-numero").value.trim();
+      const cpfFiltro = document.getElementById("filtro-cpf").value.trim();
+      const nomeFiltro = document.getElementById("filtro-nome").value.trim().toLowerCase();
+      const abertaFiltro = document.getElementById("filtro-aberta").value;
+
+      const filtradas = [];
+
+      for (const conta of contasMock) {
+        const bateNum = numFiltro === "" || String(conta.numero) === numFiltro;
+        const bateCpf = cpfFiltro === "" || conta.cpf.includes(cpfFiltro);
+        const bateNome = nomeFiltro === "" || conta.nome.toLowerCase().includes(nomeFiltro);
+
+        let bateAberta = true;
+        if (abertaFiltro === "sim") bateAberta = conta.aberta === true;
+        if (abertaFiltro === "nao") bateAberta = conta.aberta === false;
+
+        if (bateNum && bateCpf && bateNome && bateAberta) {
+          filtradas.push(conta);
+        }
+      }
+
+      renderizarTabelaContas(filtradas);
+    }
+
+    // --- MODAL 1: NOVA / ALTERAR / VISUALIZAR CONTA ---
+    function abrirModalConta(modo, id = null) {
+      idContaEditando = id;
+
+      const titulo = document.getElementById("modal-conta-titulo");
+      const inCpf = document.getElementById("conta-cpf");
+      const inNome = document.getElementById("conta-nome");
+      const inCel = document.getElementById("conta-celular");
+      const selSexo = document.getElementById("conta-sexo");
+      const inData = document.getElementById("conta-data");
+      const inHora = document.getElementById("conta-hora");
+      const inNum = document.getElementById("conta-numero");
+      const blocoAuth = document.getElementById("bloco-auth-conta");
+      const btnSalvar = document.getElementById("btn-salvar-conta");
+
+      // Destrava campos
+      inCpf.disabled = false;
+      inNome.disabled = false;
+      inCel.disabled = false;
+      selSexo.disabled = false;
+      inNum.disabled = false;
+      blocoAuth.style.display = "flex";
+      btnSalvar.style.display = "inline-block";
+
+      if (modo === "novo") {
+        titulo.textContent = "Nova Conta";
+        document.getElementById("form-conta").reset();
+        const agora = obterDataHoraAtual();
+        inData.value = agora.data;
+        inHora.value = agora.hora;
+      } else {
+        const conta = buscarContaPorId(id);
+        inCpf.value = conta.cpf;
+        inNome.value = conta.nome;
+        inCel.value = conta.celular;
+        selSexo.value = conta.sexo;
+        inData.value = conta.data;
+        inHora.value = conta.hora;
+        inNum.value = conta.numero;
+
+        // CPF é alterável apenas na inclusão
+        inCpf.disabled = true;
+
+        if (modo === "alterar") {
+          titulo.textContent = "Alteração de Conta";
+          blocoAuth.style.display = "none";
+        } else if (modo === "visualizar") {
+          titulo.textContent = "Visualização de Conta";
+          inNome.disabled = true;
+          inCel.disabled = true;
+          selSexo.disabled = true;
+          inNum.disabled = true;
+          blocoAuth.style.display = "none";
+          btnSalvar.style.display = "none";
+        }
+      }
+    }
+
+    function salvarConta(event) {
+      event.preventDefault();
+
+      const cpf = document.getElementById("conta-cpf").value.trim();
+      const nome = document.getElementById("conta-nome").value.trim();
+      const celular = document.getElementById("conta-celular").value.trim();
+      const sexo = document.getElementById("conta-sexo").value;
+      const data = document.getElementById("conta-data").value;
+      const hora = document.getElementById("conta-hora").value;
+      const numero = Number(document.getElementById("conta-numero").value);
+
+      if (idContaEditando === null) {
+        // Inclusão: valida CPF e senha do Garçom
+        if (!validaCPF(cpf)) {
+          alert("Erro: CPF inválido! Verifique os dígitos.");
+          return;
+        }
+
+        const codGarcom = Number(document.getElementById("conta-cod-garcom").value);
+        const senhaGarcom = document.getElementById("conta-senha-garcom").value;
+        if (!verificarSenhaGarcom(codGarcom, senhaGarcom)) {
+          alert("Erro: Código ou senha do Garçom inválidos! (Teste: 1010 / 9999)");
+          return;
+        }
+
+        // Verifica se já existe conta aberta para o CPF ou número de cartão
+        for (const c of contasMock) {
+          if (c.aberta && c.cpf === cpf) {
+            alert("Erro: Já existe uma conta aberta para este CPF!");
+            return;
+          }
+          if (c.aberta && c.numero === numero) {
+            alert("Erro: Este número de conta/cartão já está vinculado a uma conta aberta!");
+            return;
+          }
+        }
+
+        contasMock.push({
+          id: Date.now(),
+          numero: numero,
+          cpf: cpf,
+          nome: nome,
+          celular: celular,
+          sexo: sexo,
+          data: data,
+          hora: hora,
+          aberta: true,
+          itens: [],
+          pagamentos: []
+        });
+      } else {
+        // Alteração
+        const conta = buscarContaPorId(idContaEditando);
+
+        if (conta.numero !== numero) {
+          if (conta.itens.length > 0) {
+            alert("Erro: Não é possível alterar o número da conta pois já existem itens lançados!");
+            return;
+          }
+          for (const c of contasMock) {
+            if (c.id !== conta.id && c.aberta && c.numero === numero) {
+              alert("Erro: O novo número de conta já está em uso!");
+              return;
+            }
+          }
+        }
+
+        conta.nome = nome;
+        conta.celular = celular;
+        conta.sexo = sexo;
+        conta.numero = numero;
+      }
+
+      pesquisarContas();
+      bootstrap.Modal.getInstance(document.getElementById("modal-conta")).hide();
+    }
+
+    function excluirConta(id) {
+      const conta = buscarContaPorId(id);
+      if (!confirm(`Deseja realmente excluir a conta ${conta.numero}?`)) return;
+
+      if (!conta.aberta || conta.itens.length > 0) {
+        alert("Erro: A conta só pode ser excluída se estiver aberta e não possuir nenhum item lançado!");
+        return;
+      }
+
+      const novaLista = [];
+      for (const c of contasMock) {
+        if (c.id !== id) novaLista.push(c);
+      }
+      contasMock = novaLista;
+      pesquisarContas();
+    }
+
+    // --- MODAL 2: REGISTRO DE ITENS NA CONTA ---
+    function abrirModalItens(idConta) {
+      contaAtivaModal = buscarContaPorId(idConta);
+      // Faz cópia dos itens atuais para editar no modal
+      itensTemporarios = JSON.parse(JSON.stringify(contaAtivaModal.itens));
+
+      document.getElementById("lanc-numero").value = contaAtivaModal.numero;
+      document.getElementById("lanc-cpf").value = contaAtivaModal.cpf;
+      document.getElementById("lanc-nome").value = contaAtivaModal.nome;
+
+      document.getElementById("form-inserir-item").reset();
+      document.getElementById("lanc-desc-item").value = "";
+      document.getElementById("lanc-valor-unit").value = "";
+      cancelarExclusaoItem();
+
+      renderizarTabelaItensLancados();
+    }
+
+    function buscarDadosItemCardapio() {
+      const codigo = Number(document.getElementById("lanc-cod-item").value);
+      const item = buscarItemCardapio(codigo);
+
+      if (item !== null) {
+        document.getElementById("lanc-desc-item").value = item.descricao;
+        document.getElementById("lanc-valor-unit").value = formatarReais(item.valor);
+      } else {
+        document.getElementById("lanc-desc-item").value = "";
+        document.getElementById("lanc-valor-unit").value = "";
+      }
+    }
+
+    function inserirItemTemporario(event) {
+      event.preventDefault();
+
+      const codigo = Number(document.getElementById("lanc-cod-item").value);
+      const qtd = Number(document.getElementById("lanc-qtd").value);
+      const codGarcom = Number(document.getElementById("lanc-cod-garcom").value);
+      const senhaGarcom = document.getElementById("lanc-senha-garcom").value;
+
+      const itemCardapio = buscarItemCardapio(codigo);
+      if (itemCardapio === null) {
+        alert("Erro: Código de item não encontrado no cardápio! (Teste: 1201, 1234, 2004 ou 1250)");
+        return;
+      }
+
+      if (!verificarSenhaGarcom(codGarcom, senhaGarcom)) {
+        alert("Erro: Código ou senha do Garçom inválidos!");
+        return;
+      }
+
+      itensTemporarios.push({
+        codigo: itemCardapio.codigo,
+        descricao: itemCardapio.descricao,
+        quantidade: qtd,
+        valorUnitario: itemCardapio.valor,
+        percGorjeta: itemCardapio.percGorjeta
+      });
+
+      document.getElementById("lanc-cod-item").value = "";
+      document.getElementById("lanc-desc-item").value = "";
+      document.getElementById("lanc-valor-unit").value = "";
+      document.getElementById("lanc-qtd").value = 1;
+
+      renderizarTabelaItensLancados();
+    }
+
+    function renderizarTabelaItensLancados() {
+      const tbody = document.getElementById("tabela-itens-lancados");
+      tbody.innerHTML = "";
+
+      for (let i = 0; i < itensTemporarios.length; i++) {
+        const item = itensTemporarios[i];
+        const subtotal = item.quantidade * item.valorUnitario;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${item.codigo}</td>
+            <td>${item.descricao}</td>
+            <td>${item.quantidade}</td>
+            <td>${formatarReais(subtotal)}</td>
+            <td>
+              <button type="button" class="btn btn-danger btn-sm" onclick="solicitarExclusaoItem(${i})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function solicitarExclusaoItem(index) {
+      indexItemParaExcluir = index;
+      document.getElementById("admin-user-item").value = "";
+      document.getElementById("admin-pass-item").value = "";
+      document.getElementById("box-excluir-item-admin").classList.remove("d-none");
+    }
+
+    function cancelarExclusaoItem() {
+      indexItemParaExcluir = null;
+      document.getElementById("box-excluir-item-admin").classList.add("d-none");
+    }
+
+    function confirmarExclusaoItem() {
+      const user = document.getElementById("admin-user-item").value.trim();
+      const pass = document.getElementById("admin-pass-item").value;
+
+      if (!verificarAdmin(user, pass)) {
+        alert("Erro: Usuário ou senha de Administrador inválidos! (Teste: joaolimao / NinguemSabe!@#)");
+        return;
+      }
+
+      itensTemporarios.splice(indexItemParaExcluir, 1);
+      cancelarExclusaoItem();
+      renderizarTabelaItensLancados();
+    }
+
+    function salvarItensConta() {
+      contaAtivaModal.itens = itensTemporarios;
+      alert("Itens salvos na conta com status Solicitado!");
+      bootstrap.Modal.getInstance(document.getElementById("modal-itens-conta")).hide();
+    }
+
+    // --- MODAL 3: FECHAMENTO DE CONTA ---
+    function calcularTotalConta(conta) {
+      const valorIngresso = configIngressos[conta.sexo] || 0;
+      let somaItens = 0;
+      let somaGorjeta = 0;
+
+      for (const item of conta.itens) {
+        const sub = item.quantidade * item.valorUnitario;
+        somaItens += sub;
+        somaGorjeta += sub * (item.percGorjeta / 100);
+      }
+
+      return {
+        ingresso: valorIngresso,
+        gorjeta: somaGorjeta,
+        totalGeral: valorIngresso + somaItens + somaGorjeta
+      };
+    }
+
+    function abrirModalFechamento(idConta) {
+      contaAtivaModal = buscarContaPorId(idConta);
+
+      document.getElementById("fech-numero").value = contaAtivaModal.numero;
+      document.getElementById("fech-cpf").value = contaAtivaModal.cpf;
+      document.getElementById("fech-nome").value = contaAtivaModal.nome;
+
+      document.getElementById("form-inserir-pagamento").reset();
+      cancelarExclusaoPagamento();
+      atualizarTelaFechamento();
+    }
+
+    function atualizarTelaFechamento() {
+      const calculos = calcularTotalConta(contaAtivaModal);
+      const tbodyItens = document.getElementById("tabela-fechamento-itens");
+      tbodyItens.innerHTML = "";
+
+      // Linha 1: Ingresso
+      tbodyItens.innerHTML += `
+        <tr>
+          <td>0010</td>
+          <td>Entrada (${contaAtivaModal.sexo})</td>
+          <td>1</td>
+          <td>${formatarReais(calculos.ingresso)}</td>
+        </tr>
+      `;
+
+      // Linhas dos itens consumidos
+      for (const item of contaAtivaModal.itens) {
+        tbodyItens.innerHTML += `
+          <tr>
+            <td>${item.codigo}</td>
+            <td>${item.descricao}</td>
+            <td>${item.quantidade}</td>
+            <td>${formatarReais(item.quantidade * item.valorUnitario)}</td>
+          </tr>
+        `;
+      }
+
+      // Última linha: Gorjeta total calculada
+      tbodyItens.innerHTML += `
+        <tr class="table-warning">
+          <td>9000</td>
+          <td>Gorjeta</td>
+          <td>1</td>
+          <td>${formatarReais(calculos.gorjeta)}</td>
+        </tr>
+      `;
+
+      // Tabela de Pagamentos
+      const tbodyPag = document.getElementById("tabela-fechamento-pagamentos");
+      tbodyPag.innerHTML = "";
+      let somaPagamentos = 0;
+
+      for (let i = 0; i < contaAtivaModal.pagamentos.length; i++) {
+        const pag = contaAtivaModal.pagamentos[i];
+        somaPagamentos += pag.valor;
+
+        tbodyPag.innerHTML += `
+          <tr>
+            <td>${pag.forma}</td>
+            <td>${formatarReais(pag.valor)}</td>
+            <td>
+              <button type="button" class="btn btn-danger btn-sm" onclick="solicitarExclusaoPagamento(${i})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }
+
+      document.getElementById("fech-valor-total").value = formatarReais(calculos.totalGeral);
+      document.getElementById("fech-total-pagamentos").value = formatarReais(somaPagamentos);
+    }
+
+    function inserirPagamento(event) {
+      event.preventDefault();
+
+      const valorPago = Number(document.getElementById("fech-valor-pago").value);
+      const formaPag = document.getElementById("fech-forma-pag").value;
+      const codGarcom = Number(document.getElementById("fech-cod-garcom").value);
+      const senhaGarcom = document.getElementById("fech-senha-garcom").value;
+
+      if (!verificarSenhaGarcom(codGarcom, senhaGarcom)) {
+        alert("Erro: Código ou senha do Garçom inválidos!");
+        return;
+      }
+
+      contaAtivaModal.pagamentos.push({
+        forma: formaPag,
+        valor: valorPago
+      });
+
+      document.getElementById("fech-valor-pago").value = "";
+      atualizarTelaFechamento();
+    }
+
+    function solicitarExclusaoPagamento(index) {
+      indexPagamentoParaExcluir = index;
+      document.getElementById("admin-user-pag").value = "";
+      document.getElementById("admin-pass-pag").value = "";
+      document.getElementById("box-excluir-pag-admin").classList.remove("d-none");
+    }
+
+    function cancelarExclusaoPagamento() {
+      indexPagamentoParaExcluir = null;
+      document.getElementById("box-excluir-pag-admin").classList.add("d-none");
+    }
+
+    function confirmarExclusaoPagamento() {
+      const user = document.getElementById("admin-user-pag").value.trim();
+      const pass = document.getElementById("admin-pass-pag").value;
+
+      if (!verificarAdmin(user, pass)) {
+        alert("Erro: Usuário ou senha de Administrador inválidos!");
+        return;
+      }
+
+      contaAtivaModal.pagamentos.splice(indexPagamentoParaExcluir, 1);
+      cancelarExclusaoPagamento();
+      atualizarTelaFechamento();
+    }
+
+    function concluirFechamentoConta() {
+      const calculos = calcularTotalConta(contaAtivaModal);
+      let somaPagamentos = 0;
+
+      for (const pag of contaAtivaModal.pagamentos) {
+        somaPagamentos += pag.valor;
+      }
+
+      // Compara arredondando em centavos para evitar erro de ponto flutuante
+      if (Math.round(somaPagamentos * 100) !== Math.round(calculos.totalGeral * 100)) {
+        alert(`Erro: O total de pagamentos (${formatarReais(somaPagamentos)}) não confere com o Valor Total da Conta (${formatarReais(calculos.totalGeral)})!`);
+        return;
+      }
+
+      contaAtivaModal.aberta = false;
+      alert(`Conta ${contaAtivaModal.numero} fechada com sucesso!`);
+      pesquisarContas();
+      bootstrap.Modal.getInstance(document.getElementById("modal-fechar-conta")).hide();
+    }
+
+    // --- EVENTOS INICIAIS ---
+    document.getElementById("filtro-cpf").addEventListener("input", aplicarMascaraCPF);
+    document.getElementById("conta-cpf").addEventListener("input", aplicarMascaraCPF);
+    document.getElementById("conta-celular").addEventListener("input", aplicarMascaraCelular);
+
+    document.getElementById("btn-pesquisar").addEventListener("click", pesquisarContas);
+    document.getElementById("form-conta").addEventListener("submit", salvarConta);
+    document.getElementById("lanc-cod-item").addEventListener("input", buscarDadosItemCardapio);
+    document.getElementById("form-inserir-item").addEventListener("submit", inserirItemTemporario);
+    document.getElementById("form-inserir-pagamento").addEventListener("submit", inserirPagamento);
+
+    // Carrega tabela inicial
+    pesquisarContas();
+  </script>
+</body>
+</html>
