@@ -173,7 +173,10 @@
     const tbody = document.getElementById("tabela-itens-corpo");
     tbody.innerHTML = "";
 
-    for (const item of listaDeItens) {
+    // Ordena uma cópia da lista pela descrição (A -> Z)
+    const listaOrdenada = [...listaDeItens].sort((a, b) => a.descricao.localeCompare(b.descricao));
+
+    for (const item of listaOrdenada) {
       if (item.ativo === true) {
         const tipoObj = buscarPorCodigo(tiposCadastradosMock, item.tipoCodigo);
         const nomeTipo = tipoObj ? tipoObj.descricao : "Desconhecido";

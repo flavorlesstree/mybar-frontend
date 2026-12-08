@@ -55,7 +55,7 @@
         <div class="modal-body">
           <div class="mb-3">
             <label for="codigo" class="form-label">Código:</label>
-            <input type="text" id="codigo" class="form-control" minlength="4" placeholder="O código deve ter no mínimo 4 dígitos." required>
+            <input type="number" id="codigo" class="form-control" min="1" max="9999" placeholder="Número com até 4 dígitos." required>
           </div>
 
           <div class="mb-3">
@@ -94,9 +94,9 @@
 <script src="menu.js"></script>
 <script>
   let tiposMock = [
-    { codigo: 10, descricao: "Bebida", cozinha: false, gorjeta: 10 },
-    { codigo: 20, descricao: "Tira Gosto", cozinha: true, gorjeta: 20 },
-    { codigo: 30, descricao: "Sobremesa", cozinha: true, gorjeta: 10 }
+    { codigo: 10, descricao: "Bebida", cozinha: false, gorjeta: 10, temItemAssociado: true, ativo: true },
+    { codigo: 20, descricao: "Tira Gosto", cozinha: true, gorjeta: 20, temItemAssociado: true, ativo: true },
+    { codigo: 30, descricao: "Sobremesa", cozinha: true, gorjeta: 10, temItemAssociado: false, ativo: true }
   ];
 
   function buscarPorCodigo(lista, codigoProcurado) {
@@ -113,7 +113,11 @@
     const tbody = document.getElementById("tabela-tipos");
     tbody.innerHTML = "";
 
-    for (const tipo of listaDeTipos) {
+    // Ordena uma cópia da lista pela descrição (A -> Z)
+    const listaOrdenada = [...listaDeTipos].sort((a, b) => a.descricao.localeCompare(b.descricao));
+
+    for (const tipo of listaOrdenada) {
+      if (!tipo.ativo) continue; // tipo desativado não aparece
       const textoCozinha = tipo.cozinha === true ? "Sim" : "Não";
 
       tbody.innerHTML += `
@@ -209,7 +213,9 @@
         codigo: codigoVal,
         descricao: descricaoVal,
         cozinha: cozinhaVal,
-        gorjeta: gorjetaVal
+        gorjeta: gorjetaVal,
+        temItemAssociado: false,
+        ativo: true
       });
     } else {
       const tipoExistente = buscarPorCodigo(tiposMock, codigoVal);
@@ -224,18 +230,26 @@
     modalInstancia.hide();
   }
 
-  // Exclui o tipo da lista
+  // Exclui ou desativa o tipo
   function excluirTipo(codigo) {
     if (confirm("Tem certeza que deseja excluir?")) {
-      const novaLista = [];
+      const tipoEscolhido = buscarPorCodigo(tiposMock, codigo);
 
-      for (const tipo of tiposMock) {
-        if (tipo.codigo !== codigo) {
-          novaLista.push(tipo);
+      if (tipoEscolhido.temItemAssociado) {
+        tipoEscolhido.ativo = false;
+        alert("Este tipo possui itens associados e foi apenas desativado.");
+      } else {
+        const novaLista = [];
+
+        for (const tipo of tiposMock) {
+          if (tipo.codigo !== codigo) {
+            novaLista.push(tipo);
+          }
         }
+
+        tiposMock = novaLista;
       }
 
-      tiposMock = novaLista;
       renderizarTabela(tiposMock);
     }
   }

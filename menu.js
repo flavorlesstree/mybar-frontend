@@ -49,6 +49,11 @@ function carregarMenu() {
     </nav>
   `;
 
+  // Mostra o modo atual (a tela de configuração é que vai salvar "modo")
+  if (localStorage.getItem("modo") === "ATENDIMENTO") {
+    document.getElementById("badge-modo").textContent = "Modo Atendimento";
+  }
+
   // Filtra o que aparece conforme o perfil salvo no Login
   const perfilLogado = localStorage.getItem("perfil") || "ADMINISTRADOR";
   const itensDoMenu = document.querySelectorAll(".menu-item");
@@ -62,7 +67,7 @@ function carregarMenu() {
 }
 
 function sair() {
-  localStorage.clear();
+  localStorage.removeItem("perfil"); // mantém o "modo" salvo
   window.location.href = "login.html";
 }
 
